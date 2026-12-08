@@ -1,0 +1,124 @@
+@prefix : <http://sola.local/ontology/procurement-review#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://sola.local/ontology/procurement-review> rdf:type owl:Ontology ;
+    rdfs:label "采购审查业务本体" ;
+    owl:versionInfo "1.0.0" .
+
+:Document rdf:type owl:Class ;
+    rdfs:label "文档" .
+
+:ProcurementDocument rdf:type owl:Class ;
+    rdfs:label "采购文档" ;
+    rdfs:subClassOf :Document .
+
+:PurchaseOrder rdf:type owl:Class ;
+    rdfs:label "采购订单" ;
+    rdfs:subClassOf :ProcurementDocument .
+
+:SupplierQuote rdf:type owl:Class ;
+    rdfs:label "供应商报价" ;
+    rdfs:subClassOf :ProcurementDocument .
+
+:ReviewProcess rdf:type owl:Class ;
+    rdfs:label "审查流程" .
+
+:ReviewStep rdf:type owl:Class ;
+    rdfs:label "审查步骤" .
+
+:hasReviewProcess rdf:type owl:ObjectProperty ;
+    rdfs:domain :ProcurementDocument ;
+    rdfs:range :ReviewProcess .
+
+:hasStep rdf:type owl:ObjectProperty ;
+    rdfs:domain :ReviewProcess ;
+    rdfs:range :ReviewStep .
+
+:stepOrder rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewStep ;
+    rdfs:range xsd:integer .
+
+:usesTool rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewStep ;
+    rdfs:range xsd:string .
+
+:hasParameter rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewStep ;
+    rdfs:range xsd:string .
+
+:defaultValue rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewStep ;
+    rdfs:range xsd:string .
+
+:outputVar rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewStep ;
+    rdfs:range xsd:string .
+
+:stepDescription rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewStep ;
+    rdfs:range xsd:string .
+
+:action rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewStep ;
+    rdfs:range xsd:string .
+
+:formType rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewStep ;
+    rdfs:range xsd:string .
+
+:options rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewStep ;
+    rdfs:range xsd:string .
+
+:validation rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewStep ;
+    rdfs:range xsd:string .
+
+:appliesToClass rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewProcess ;
+    rdfs:range xsd:string .
+
+:ProcurementReviewFlow rdf:type owl:NamedIndividual , :ReviewProcess ;
+    rdfs:label "采购审查流程" ;
+    :appliesToClass "PurchaseOrder,ProcurementDocument" ;
+    :hasStep :ParseProcurementStep , :SelectProcurementDimensionStep , :ExtractSupplierStep , :ReviewProcurementComplianceStep .
+
+:ParseProcurementStep rdf:type owl:NamedIndividual , :ReviewStep ;
+    rdfs:label "解析采购文档" ;
+    :stepOrder 1 ;
+    :action "tool" ;
+    :usesTool "document_parse" ;
+    :hasParameter '{"file_path": "{{file_path}}", "enable_ocr": true, "enable_table": true}' ;
+    :outputVar "parsed_text" ;
+    :stepDescription "调用文档解析工具提取采购文档文本" .
+
+:SelectProcurementDimensionStep rdf:type owl:NamedIndividual , :ReviewStep ;
+    rdfs:label "选择审查维度" ;
+    :stepOrder 2 ;
+    :action "user_input" ;
+    :formType "select" ;
+    :options '[{"value": "全部", "label": "全部维度"}, {"value": "供应商资质", "label": "供应商资质"}, {"value": "价格合规", "label": "价格合规"}, {"value": "交付周期", "label": "交付周期"}]' ;
+    :outputVar "review_dimension" ;
+    :stepDescription "需要用户选择采购审查维度" .
+
+:ExtractSupplierStep rdf:type owl:NamedIndividual , :ReviewStep ;
+    rdfs:label "提取供应商信息" ;
+    :stepOrder 3 ;
+    :action "tool" ;
+    :usesTool "information_extract" ;
+    :hasParameter '{"content": "{{parsed_text}}", "schema": {"supplier_name": "string", "quoted_price": "string", "delivery_days": "integer", "payment_terms": "string"}}' ;
+    :outputVar "supplier_info" ;
+    :stepDescription "从采购文档中提取供应商、价格、交付等关键信息" .
+
+:ReviewProcurementComplianceStep rdf:type owl:NamedIndividual , :ReviewStep ;
+    rdfs:label "审查采购合规性" ;
+    :stepOrder 4 ;
+    :action "tool" ;
+    :usesTool "contract-risk-review" ;
+    :hasParameter '{"contract_text": "{{parsed_text}}", "dimension": "{{review_dimension}}", "supplier_info": "{{supplier_info}}"}' ;
+    :outputVar "review_result" ;
+    :stepDescription "调用合规审查工具输出采购风险报告" .

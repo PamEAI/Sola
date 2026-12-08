@@ -1,0 +1,37 @@
+# Dependencies
+node_modules
+.pnp
+.pnp.js
+
+# Build outputs
+dist
+!dist/
+*.tsbuildinfo
+
+# Development / local
+.git
+.github
+.env
+.env.*
+!.env.example
+
+# Python backend (built separately)
+backend
+server
+
+# Docs and misc
+docs
+deploy
+docker-images
+daochu
+*.log
+*.md
+!README.md
+
+# IDE
+.vscode
+.idea
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,115 @@
+@prefix : <http://sola.local/ontology/contract-review#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://sola.local/ontology/contract-review> rdf:type owl:Ontology ;
+    rdfs:label "合同审查业务本体" ;
+    owl:versionInfo "1.0.0" .
+
+:Document rdf:type owl:Class ;
+    rdfs:label "文档" .
+
+:Contract rdf:type owl:Class ;
+    rdfs:label "合同" ;
+    rdfs:subClassOf :Document .
+
+:PurchaseContract rdf:type owl:Class ;
+    rdfs:label "采购合同" ;
+    rdfs:subClassOf :Contract .
+
+:ServiceContract rdf:type owl:Class ;
+    rdfs:label "服务合同" ;
+    rdfs:subClassOf :Contract .
+
+:ReviewProcess rdf:type owl:Class ;
+    rdfs:label "审查流程" .
+
+:ReviewStep rdf:type owl:Class ;
+    rdfs:label "审查步骤" .
+
+:hasReviewProcess rdf:type owl:ObjectProperty ;
+    rdfs:domain :Contract ;
+    rdfs:range :ReviewProcess .
+
+:hasStep rdf:type owl:ObjectProperty ;
+    rdfs:domain :ReviewProcess ;
+    rdfs:range :ReviewStep .
+
+:stepOrder rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewStep ;
+    rdfs:range xsd:integer .
+
+:usesTool rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewStep ;
+    rdfs:range xsd:string .
+
+:hasParameter rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewStep ;
+    rdfs:range xsd:string .
+
+:defaultValue rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewStep ;
+    rdfs:range xsd:string .
+
+:outputVar rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewStep ;
+    rdfs:range xsd:string .
+
+:stepDescription rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewStep ;
+    rdfs:range xsd:string .
+
+:action rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewStep ;
+    rdfs:range xsd:string .
+
+:formType rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewStep ;
+    rdfs:range xsd:string .
+
+:options rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewStep ;
+    rdfs:range xsd:string .
+
+:validation rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewStep ;
+    rdfs:range xsd:string .
+
+:appliesToClass rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewProcess ;
+    rdfs:range xsd:string .
+
+:ContractReviewFlow rdf:type owl:NamedIndividual , :ReviewProcess ;
+    rdfs:label "合同审查流程" ;
+    :appliesToClass "PurchaseContract,Contract" ;
+    :hasStep :ParseContractStep , :SelectDimensionStep , :ReviewRiskStep .
+
+:ParseContractStep rdf:type owl:NamedIndividual , :ReviewStep ;
+    rdfs:label "解析合同文档" ;
+    :stepOrder 1 ;
+    :action "tool" ;
+    :usesTool "document_parse" ;
+    :hasParameter '{"file_path": "{{file_path}}", "enable_ocr": true, "enable_table": true}' ;
+    :outputVar "parsed_text" ;
+    :stepDescription "调用文档解析工具提取合同文本" .
+
+:SelectDimensionStep rdf:type owl:NamedIndividual , :ReviewStep ;
+    rdfs:label "选择审查维度" ;
+    :stepOrder 2 ;
+    :action "user_input" ;
+    :formType "select" ;
+    :options '[{"value": "全部", "label": "全部维度"}, {"value": "合规性", "label": "合规性"}, {"value": "财务风险", "label": "财务风险"}, {"value": "条款完整性", "label": "条款完整性"}]' ;
+    :outputVar "review_dimension" ;
+    :stepDescription "需要用户选择合同审查维度" .
+
+:ReviewRiskStep rdf:type owl:NamedIndividual , :ReviewStep ;
+    rdfs:label "审查合同风险" ;
+    :stepOrder 3 ;
+    :action "tool" ;
+    :usesTool "contract-risk-review" ;
+    :hasParameter '{"contract_text": "{{parsed_text}}", "dimension": "{{review_dimension}}"}' ;
+    :outputVar "review_result" ;
+    :stepDescription "调用合同风险审查工具输出风险报告" .

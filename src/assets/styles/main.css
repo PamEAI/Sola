@@ -1,0 +1,284 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Element Plus theme override */
+  --el-color-primary: #00bfa5;
+  --el-color-primary-light-3: #33c4b0;
+  --el-color-primary-light-5: #54cebd;
+  --el-color-primary-light-7: #8addd2;
+  --el-color-primary-light-8: #b0e8e0;
+  --el-color-primary-light-9: #e6f7f5;
+  --el-color-primary-dark-2: #00838f;
+
+  /* === 新设计系统 (DESIGN.md) === */
+  /* 背景层级 */
+  --bg-0: #f0f4f8;
+  --bg-1: #ffffff;
+  --bg-2: #f8fafc;
+  --bg-3: #f1f5f9;
+  --bg-hover: #e0f7f4;
+
+  /* 边框层级 */
+  --border-0: #e5e7eb;
+  --border-1: #d1d5db;
+  --border-2: #9ca3af;
+  --border-focus: #00bfa5;
+
+  /* 品牌强调色 (Teal) */
+  --teal: #00bfa5;
+  --teal-dim: #00838f;
+  --teal-glow: rgba(0, 191, 165, 0.12);
+  --teal-soft: rgba(0, 191, 165, 0.06);
+
+  /* 语义色 */
+  --green: #22c55e;
+  --green-dim: #16a34a;
+  --red: #ef4444;
+  --orange: #f97316;
+  --purple: #8b5cf6;
+  --blue: #3b82f6;
+  --yellow: #eab308;
+  --pink: #ec4899;
+
+  /* 文字层级 */
+  --t1: #111827;
+  --t2: #374151;
+  --t3: #6b7280;
+  --t4: #9ca3af;
+  --t5: #d1d5db;
+
+  /* Diff */
+  --diff-add: rgba(34, 197, 94, 0.10);
+  --diff-add-line: rgba(34, 197, 94, 0.20);
+  --diff-del: rgba(239, 68, 68, 0.10);
+  --diff-del-line: rgba(239, 68, 68, 0.20);
+
+  /* 排版 */
+  --f-display: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --f-body: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --f-mono: 'DM Mono', 'SF Mono', 'Consolas', monospace;
+
+  /* 圆角 */
+  --r-sm: 5px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --r-full: 9999px;
+
+  /* 阴影/辉光 */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.08), 0 4px 6px rgba(0, 0, 0, 0.04);
+  --glow: 0 0 12px rgba(0, 191, 165, 0.15);
+
+  /* === 旧变量兼容（逐步迁移）=== */
+  --primary-50: #e6f7f5;
+  --primary-100: #b0e8e0;
+  --primary-200: #8addd2;
+  --primary-300: #54cebd;
+  --primary-400: #33c4b0;
+  --primary-500: #00bfa5;
+  --primary-600: #00a693;
+  --primary-700: #008172;
+  --primary-800: #006459;
+  --primary-900: #004c44;
+
+  --gray-50: #f8fafc;
+  --gray-100: #f1f5f9;
+  --gray-200: #e2e8f0;
+  --gray-300: #cbd5e1;
+  --gray-400: #94a3b8;
+  --gray-500: #64748b;
+  --gray-600: #475569;
+  --gray-700: #334155;
+  --gray-800: #1e293b;
+  --gray-900: #0f172a;
+
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --error: #ef4444;
+  --info: #3b82f6;
+
+  --bg-primary: #f0f4f8;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #f1f5f9;
+
+  --text-primary: #111827;
+  --text-secondary: #374151;
+  --text-tertiary: #6b7280;
+  --text-inverse: #ffffff;
+
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  --shadow-card: var(--shadow);
+  --shadow-card-hover: var(--shadow-md);
+
+  --warning-bg: #fef3c7;
+  --error-bg: #fee2e2;
+  --error-bg-light: #fef2f2;
+  --info-bg: #dbeafe;
+  --tool-call-bg: #fef9e7;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--f-body);
+  background-color: var(--bg-0);
+  color: var(--t1);
+  font-size: 13px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Viewport grid background (DESIGN.md) */
+.vp-grid {
+  background-image: radial-gradient(#d1d5db 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-1);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--t3);
+}
+
+/* Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideRight {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes glowPulse {
+  0%, 100% { box-shadow: 0 0 4px rgba(0, 191, 165, 0.25); }
+  50% { box-shadow: 0 0 12px rgba(0, 191, 165, 0.35); }
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.3s ease;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease;
+}
+
+.animate-slide-in {
+  animation: slideIn 0.25s ease-out;
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+.animate-pulse-slow {
+  animation: pulse 2s ease-in-out infinite;
+}
+
+/* Card hover effect */
+.tool-card {
+  transition: all 0.15s ease;
+}
+
+.tool-card:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+/* Message bubble animations */
+.message-enter-active {
+  animation: fadeInUp 0.3s ease;
+}

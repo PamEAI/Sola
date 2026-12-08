@@ -1,0 +1,88 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Docker images for offline transfer
+docker-images/*.tar
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# === 敏感信息（含真实密钥，绝不入库）===
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# === 用户数据 / 运行时产物 ===
+backend/data/
+backend/uploads/
+uploads/
+
+# === 内部文档与个人材料（不对外发布）===
+docs/
+HuiBao/
+UI/
+update/
+
+# === Python 缓存 / 虚拟环境 ===
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.pytest-tmp/
+.mypy_cache/
+.ruff_cache/
+
+# === 测试残留 / 临时目录 ===
+backend/ctx-test-*/
+backend/probe-*/
+backend/tests;D/
+backend/answer.json
+backend/answer3.json
+backend/debug_raw.txt
+backend/export_real.xlsx
+test_tool.json
+
+# === pip 命令被 shell 重定向误生成的垃圾文件（如 xxx>=1.0.0）===
+=*
+=1.0.0
+=3.0.0
+
+# === 备份 / 审计报告 / 无关残留 ===
+*.bak
+npm-audit-report.json
+backend/pip-audit-report.md
+backend/security-scan-report*.md
+info.md
+
+# === 构建日志 ===
+*.err
+vite.err
+
+# === 发布前本地清理工具（非项目源码，不入库）===
+cleanup_for_gitee.py
+
+# === 本地 AI 工具内部数据（内部工作日志，不入库）===
+.workbuddy/

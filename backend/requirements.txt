@@ -1,0 +1,95 @@
+# Web Framework
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+python-multipart>=0.0.9
+python-dotenv>=1.0.0
+aiofiles>=23.2.0
+httpx>=0.27.0
+python-socketio>=5.12.0
+websocket-client>=1.7.0
+
+# LLM & Agent
+langchain-openai>=1.0.0
+langgraph>=1.2
+langgraph-prebuilt>=1.0
+langgraph-checkpoint-postgres>=3.1
+langchain-core>=1.0.0
+
+# MCP
+mcp>=1.0.0
+
+# Ontology
+owlready2>=0.47
+rdflib>=7.0
+
+# OCR & Vision
+Pillow>=10.2.0
+opencv-python-headless>=4.9.0
+PyMuPDF>=1.23.0
+
+# Document processing
+python-docx>=1.1.0
+mammoth>=1.8.0
+pandas>=2.2.0
+tabulate>=0.9.0
+pikepdf>=9.0
+markdown2>=2.5
+xhtml2pdf>=0.2.17
+weasyprint>=60
+reportlab>=4.0
+py7zr>=0.20
+rarfile>=4.0
+
+# Visualization
+matplotlib>=3.8
+seaborn>=0.13
+
+# Hardware Detection
+psutil>=5.9.0
+py-cpuinfo>=9.0.0
+
+# Data & Utils
+pydantic>=2.6.0
+pydantic-settings>=2.1.0
+numpy>=1.26.0
+scipy>=1.11
+
+# Database
+sqlalchemy[asyncio]>=2.0.27
+aiosqlite>=0.20.0
+asyncpg>=0.29.0
+alembic>=1.13.0
+psycopg[binary]>=3.2.0
+psycopg_pool>=3.2.0
+
+# Cache & Queue
+celery>=5.4.0
+redis>=5.0.0
+asgiref>=3.8.0
+
+# Auth
+bcrypt>=4.0.0
+pyjwt>=2.8.0
+cryptography>=42.0.0
+
+# Export
+openpyxl>=3.1.0
+
+# Dev
+pytest>=8.0.0
+pytest-asyncio>=0.23.0
+python-jose[cryptography]>=3.3.0
+
+# Monitoring
+prometheus-client>=0.20.0
+uv
+
+# ── 2026-07-27 新增工具依赖 ──
+qrcode[pil]>=7.4
+pyzbar>=0.1.9
+pdf2docx>=0.5.8
+tabula-py>=2.9.0
+graphviz>=0.20
+
+# SQL cross-dialect translation (sql_translate tool)
+sqlglot>=25.0.0

@@ -1,0 +1,109 @@
+# SearXNG settings - 国内网络优化版
+# 文档: https://docs.searxng.org/admin/settings/settings.yml
+
+# 不使用默认引擎列表（几十个默认引擎如 google cse/yahoo/yandex 国内不可用，
+# 每次搜索会逐个等待 10s 超时拖慢全引擎查询），仅保留国内可用的显式引擎
+use_default_settings:
+  engines:
+    keep_only: [bing, baidu, sogou, bing_news]
+
+general:
+  instance_name: "SOLA Search"
+  debug: false
+  privacypolicy_url: false
+  contact_url: false
+  enable_metrics: false
+
+search:
+  safe_search: 0
+  autocomplete: ""
+  default_lang: "zh-CN"
+  formats:
+    - html
+    - json
+
+server:
+  secret_key: "${SEARXNG_SECRET_KEY}"
+  bind_address: "0.0.0.0"
+  port: 8080
+  limiter: false
+  image_proxy: false
+  # 国内访问关闭 HTTPS（Nginx 反向代理处理）
+  base_url: http://localhost:8080/
+
+ui:
+  static_use_hash: true
+  default_theme: simple
+  default_locale: zh-Hans-CN
+
+# 国内可直接访问的搜索引擎
+engines:
+  # Bing（必应国内版，稳定快速）
+  - name: bing
+    engine: bing
+    shortcut: bi
+    disabled: false
+    # 使用国内版避免被墙
+    base_url: "https://www.bing.com/search"
+
+  # 百度（国内最大搜索引擎）
+  - name: baidu
+    engine: baidu
+    shortcut: bd
+    disabled: false
+
+  # 搜狗（微信/知乎内容收录好）
+  - name: sogou
+    engine: sogou
+    shortcut: sg
+    disabled: false
+
+  # ===== 以下引擎在国内不可用，已禁用 =====
+  - name: google
+    engine: google
+    shortcut: go
+    disabled: true
+
+  # wikidata 启动时需连外部 SPARQL 端点，慢网/无外网环境导致 unhealthy，禁用
+  - name: wikidata
+    engine: wikidata
+    shortcut: wd
+    disabled: true
+
+  - name: duckduckgo
+    engine: duckduckgo
+    shortcut: ddg
+    disabled: true
+
+  - name: brave
+    engine: brave
+    shortcut: br
+    disabled: true
+
+  - name: wikipedia
+    engine: wikipedia
+    shortcut: wp
+    disabled: true
+
+  - name: bing_news
+    engine: bing_news
+    shortcut: bin
+    disabled: false
+    base_url: "https://www.bing.com/news/search"
+
+outgoing:
+  request_timeout: 10.0
+  max_request_timeout: 15.0
+  useragent_suffix: ""
+  # 使用国内可用的解析器
+  proxies: {}
+  source_ips: []
+  retries: 1
+  enable_http2: true
+
+# 频率限制：防止搜索引擎封 IP
+rate_limit:
+  enabled: true
+  limit: 30          # 每分钟最多 30 次请求
+  burst: 5           # 允许瞬时超过 limit 的请求数
+  exclude_passwords: true

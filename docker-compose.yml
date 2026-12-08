@@ -1,0 +1,207 @@
+# SoLa 智能文档助手 - Docker Compose 生产/团队部署配置
+# 使用说明：
+#   1. 复制 backend/.env.example 为 backend/.env，并填写强密码、SECRET_KEY、API_KEY_ENCRYPTION_KEY。
+#   2. 如需从其他电脑访问，将 .env 中的 CORS_ORIGIN 改为前端实际访问地址，例如：
+#        CORS_ORIGIN=http://192.168.1.100:6577
+#      或使用 * 允许所有来源（仅测试环境）。
+#   3. 构建镜像：
+#        docker build -t sola-backend:latest backend/
+#        docker build -t sola-worker:latest backend/
+#        docker build -t sola-frontend:latest .
+#   4. 启动：docker compose up -d
+#   5. 首次使用需注册 admin 账号（首个注册用户自动成为 admin）。
+
+services:
+  # === 数据层 ===
+  postgres:
+    image: postgres:15-alpine
+    container_name: sola-postgres
+    networks:
+      - Sola_network
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sola}
+      POSTGRES_USER: ${POSTGRES_USER:-sola}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sola}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sola} -d ${POSTGRES_DB:-sola}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: sola-redis
+    networks:
+      - Sola_network
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    ports:
+      - "${REDIS_PORT:-6380}:6379"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # === SearXNG 自托管搜索引擎（国内可用，零费用） ===
+  searxng:
+    image: searxng/searxng:latest
+    container_name: sola-searxng
+    networks:
+      - Sola_network
+    ports:
+      - "${SEARXNG_PORT:-8081}:8080"
+    volumes:
+      - ./searxng/settings.yml:/etc/searxng/settings.yml:ro
+    environment:
+      - SEARXNG_SETTINGS_PATH=/etc/searxng/settings.yml
+      - SEARXNG_SECRET_KEY=${SEARXNG_SECRET_KEY:-sola-searxng-secret-change-me}
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+    restart: unless-stopped
+    healthcheck:
+      # searxng 镜像无 curl，改用 python urllib（2026-08-09 修复 unhealthy）
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/healthz', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # === 应用服务层 ===
+  backend:
+    image: sola-backend:latest
+    container_name: sola-backend-v3
+    networks:
+      - Sola_network
+    ports:
+      # 生产环境建议只暴露前端端口，后端由前端 Nginx 反向代理。
+      # 如需直接调用 API（如调试、第三方集成），可保留此映射。
+      - "${BACKEND_PORT:-9553}:9553"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PORT=9553
+      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-sola}:${POSTGRES_PASSWORD:-sola}@postgres:5432/${POSTGRES_DB:-sola}
+      - REDIS_URL=redis://redis:6379
+      - DATA_DIR=/data
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - MAX_FILE_SIZE=${MAX_FILE_SIZE:-2147483648}
+      # 重要：部署给其他电脑使用时，必须改为前端实际访问地址
+      - CORS_ORIGIN=${CORS_ORIGIN:-http://localhost:6577}
+      - SINGLE_USER_MODE=${SINGLE_USER_MODE:-false}
+      # 重要：生产环境必须设置强随机密钥，且容器重建后保持不变
+      - SECRET_KEY=${SECRET_KEY:-change-me-in-production}
+      - API_KEY_ENCRYPTION_KEY=${API_KEY_ENCRYPTION_KEY:-}
+      # LLM 分类器（开启后复杂查询由 LLM 决定路由，失败自动降级到规则分类）
+      - LLM_CLASSIFIER_ENABLED=${LLM_CLASSIFIER_ENABLED:-false}
+      - LLM_CLASSIFIER_TASK_TYPE=${LLM_CLASSIFIER_TASK_TYPE:-classification}
+      - LLM_CLASSIFIER_THRESHOLD=${LLM_CLASSIFIER_THRESHOLD:-0.7}
+      - LLM_CLASSIFIER_MAX_TOKENS=${LLM_CLASSIFIER_MAX_TOKENS:-256}
+      # 网页搜索：默认使用内置 SearXNG 服务（国内可用，零费用）
+      - WEB_SEARCH_PROVIDER=${WEB_SEARCH_PROVIDER:-searxng}
+      - WEB_SEARCH_API_BASE=${WEB_SEARCH_API_BASE:-http://searxng:8080}
+      - WEB_SEARCH_API_KEY=${WEB_SEARCH_API_KEY:-}
+    volumes:
+      - uploads_data:/data/uploads
+      - agent_uploads_data:/data/agent-uploads
+      - parse_results_data:/data/parse-results
+      - exports_data:/data/exports
+      - logs_data:/data/logs
+      - workspace_data:/data/workspace
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9553/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  frontend:
+    image: sola-frontend:latest
+    container_name: sola-frontend
+    networks:
+      - Sola_network
+    ports:
+      - "${FRONTEND_PORT:-6577}:80"
+    environment:
+      # Nginx 反向代理目标（服务名），保持默认值即可
+      - BACKEND_HOST=${BACKEND_HOST:-backend}
+      - BACKEND_PORT=${BACKEND_PORT:-9553}
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  worker:
+    image: sola-worker:latest
+    container_name: sola-worker
+    networks:
+      - Sola_network
+    command: celery -A src.workers.celery_app worker --loglevel=info --concurrency=2
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-sola}:${POSTGRES_PASSWORD:-sola}@postgres:5432/${POSTGRES_DB:-sola}
+      - REDIS_URL=redis://redis:6379
+      - DATA_DIR=/data
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - MAX_FILE_SIZE=${MAX_FILE_SIZE:-2147483648}
+      - CORS_ORIGIN=${CORS_ORIGIN:-http://localhost:6577}
+      - SINGLE_USER_MODE=${SINGLE_USER_MODE:-false}
+      - SECRET_KEY=${SECRET_KEY:-change-me-in-production}
+      - API_KEY_ENCRYPTION_KEY=${API_KEY_ENCRYPTION_KEY:-}
+      - SOCKETIO_SERVER_URL=http://backend:9553
+    volumes:
+      - uploads_data:/data/uploads
+      - agent_uploads_data:/data/agent-uploads
+      - parse_results_data:/data/parse-results
+      - exports_data:/data/exports
+      - logs_data:/data/logs
+      - workspace_data:/data/workspace
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A src.workers.celery_app inspect ping -t 5 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+
+
+networks:
+  Sola_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  uploads_data:
+    driver: local
+  agent_uploads_data:
+    driver: local
+  parse_results_data:
+    driver: local
+  exports_data:
+    driver: local
+  logs_data:
+  workspace_data:
+    driver: local

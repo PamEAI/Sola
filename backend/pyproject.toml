@@ -1,0 +1,76 @@
+[project]
+name = "sola-backend"
+version = "3.1.0"
+description = "SoLa 智能文档助手 - Python backend with LangGraph"
+requires-python = ">=3.11"
+dependencies = [
+    # Web framework
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.34",
+    "python-socketio>=5.12",
+    "python-multipart>=0.0.20",
+    # Database
+    "sqlalchemy[asyncio]>=2.0",
+    "aiosqlite>=0.20.0",
+    "asyncpg>=0.30",
+    "alembic>=1.14",
+    # LangGraph / LangChain
+    "langgraph>=1.2",
+    "langgraph-prebuilt>=1.0",
+    "langchain>=0.3",
+    "langchain-openai>=0.3",
+    "langgraph-checkpoint-postgres>=3.1",
+    # Celery + Redis
+    "celery[redis]>=5.4",
+    "redis>=5.0",
+    # Config / validation
+    "pydantic>=2.10",
+    "pydantic-settings>=2.7",
+    # Utils
+    "httpx>=0.28",
+    "aiofiles>=24.1",
+    "openpyxl>=3.1",
+    "pymupdf>=1.25",
+    "python-docx>=1.1",
+    "pillow>=10.4",
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "sqlglot>=25.0",
+    "opencv-python-headless>=4.9",
+    "pikepdf>=9.0",
+    "markdown2>=2.5",
+    "xhtml2pdf>=0.2.17",
+    "weasyprint>=60",
+    "reportlab>=4.0",
+    # Pipeline / archive unpacking
+    "py7zr>=0.20",
+    "rarfile>=4.0",
+    "matplotlib>=3.8",
+    "seaborn>=0.13",
+    # Ontology
+    "owlready2>=0.47",
+    "rdflib>=7.0",
+    # MCP
+    "mcp>=1.0",
+    # Auth
+    "bcrypt>=4.0",
+    "python-jose[cryptography]>=3.3",
+    # Monitoring
+    "prometheus-client>=0.20",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "black>=24.10",
+    "ruff>=0.8",
+]
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

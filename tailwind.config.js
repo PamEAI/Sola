@@ -1,0 +1,93 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: [
+    './index.html',
+    './src/**/*.{vue,js,ts,jsx,tsx}',
+  ],
+  theme: {
+    extend: {
+      colors: {
+        primary: {
+          50: '#e6f7f5',
+          100: '#b0e8e0',
+          200: '#8addd2',
+          300: '#54cebd',
+          400: '#33c4b0',
+          500: '#00bfa5',
+          600: '#00a693',
+          700: '#008172',
+          800: '#006459',
+          900: '#004c44',
+        },
+        teal: {
+          DEFAULT: '#00bfa5',
+          dim: '#00838f',
+          glow: 'rgba(0,191,165,0.12)',
+          soft: 'rgba(0,191,165,0.06)',
+        },
+        semantic: {
+          green: '#22c55e',
+          'green-dim': '#16a34a',
+          red: '#ef4444',
+          orange: '#f97316',
+          purple: '#8b5cf6',
+          blue: '#3b82f6',
+          yellow: '#eab308',
+          pink: '#ec4899',
+        },
+        surface: {
+          0: '#f0f4f8',
+          1: '#ffffff',
+          2: '#f8fafc',
+          3: '#f1f5f9',
+          hover: '#e0f7f4',
+        },
+        border: {
+          0: '#e5e7eb',
+          1: '#d1d5db',
+          2: '#9ca3af',
+          focus: '#00bfa5',
+        },
+        text: {
+          1: '#111827',
+          2: '#374151',
+          3: '#6b7280',
+          4: '#9ca3af',
+          5: '#d1d5db',
+        },
+      },
+      fontFamily: {
+        sans: ['Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'sans-serif'],
+        mono: ['DM Mono', 'SF Mono', 'Consolas', 'monospace'],
+      },
+      boxShadow: {
+        'sm': '0 1px 2px rgba(0,0,0,0.05)',
+        'DEFAULT': '0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04)',
+        'md': '0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.05)',
+        'lg': '0 10px 15px rgba(0,0,0,0.08), 0 4px 6px rgba(0,0,0,0.04)',
+        'card': '0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04)',
+        'card-hover': '0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.05)',
+        'glow': '0 0 12px rgba(0,191,165,0.15)',
+      },
+      borderRadius: {
+        'sm': '5px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      fontSize: {
+        'display': ['14px', { lineHeight: '1.4', fontWeight: '600' }],
+        'panel': ['13px', { lineHeight: '1.4', fontWeight: '600' }],
+        'body': ['13px', { lineHeight: '1.6' }],
+        'sub': ['12px', { lineHeight: '1.5' }],
+        'ui': ['11.5px', { lineHeight: '1.4' }],
+        'small': ['11px', { lineHeight: '1.4' }],
+        'caption': ['10px', { lineHeight: '1.4' }],
+        'micro': ['9.5px', { lineHeight: '1.3' }],
+        'nano': ['9px', { lineHeight: '1.3' }],
+      },
+    },
+  },
+  plugins: [],
+}

@@ -1,0 +1,23 @@
+# 增量更新 Worker 镜像
+FROM sola-worker:latest
+
+RUN pip install --no-cache-dir "aiosqlite>=0.20.0" "prometheus-client>=0.20" && rm -f /app/=0.20.0
+
+# 中文字体（fonts-noto-cjk 供 matplotlib/seaborn 图表；
+# fonts-wqy-microhei 为 TrueType 轮廓，供 reportlab/xhtml2pdf Markdown 转 PDF 使用）
+# p7zip-full/unar 供 archive_unpack 工具解压 rar/7z 等格式
+RUN apt-get update && apt-get install -y --no-install-recommends fonts-noto-cjk fonts-wqy-microhei p7zip-full unar \
+    && rm -rf /var/lib/apt/lists/*
+
+# 新增依赖：PDF 工具集 / 图片增强 / Word·Excel·图表生成
+# OpenCV 切换为 headless 版本（服务端无需 GUI 库，避免与完整版冲突）
+RUN pip uninstall -y opencv-python || true \
+    && pip install --no-cache-dir \
+    "opencv-python-headless>=4.9.0" \
+    "pikepdf>=9.0" "markdown2>=2.5" "xhtml2pdf>=0.2.17" "reportlab>=4.0" \
+    "matplotlib>=3.8" "seaborn>=0.13" \
+    "py7zr>=0.20" "rarfile>=4.0" "scipy>=1.11"
+
+COPY src/ /app/src/
+COPY alembic/ /app/alembic/
+COPY run.py /app/run.py

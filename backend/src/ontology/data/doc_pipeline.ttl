@@ -1,0 +1,213 @@
+@prefix : <http://sola.local/ontology/doc-pipeline#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://sola.local/ontology/doc-pipeline> rdf:type owl:Ontology ;
+    rdfs:label "文档批量处理流水线本体" ;
+    rdfs:comment """可选剧本（v2.0 定位）：把「解压 → 分拣 → 批量解析 → 批量提取 → 汇总」编排为
+固定线性流程，适合「帮我解开这个压缩包并解析所有 PDF」这类一句话全自动场景。
+5 个批处理工具（archive_unpack / file_sort_rename / batch_parse / batch_extract /
+pipeline_finalize）为独立通用能力，不依赖本剧本。密码分支用幂等重试、失败重试
+用 only_failed + 0 文件兜底，适配线性 FSM。""" ;
+    owl:versionInfo "1.0.0" .
+
+# ================================================================
+# 类定义
+# ================================================================
+
+:Document rdf:type owl:Class ;
+    rdfs:label "文档" .
+
+:ArchiveDocument rdf:type owl:Class ;
+    rdfs:label "压缩包" ;
+    rdfs:subClassOf :Document .
+
+:ReviewProcess rdf:type owl:Class ;
+    rdfs:label "处理流程" .
+
+:ReviewStep rdf:type owl:Class ;
+    rdfs:label "处理步骤" .
+
+# ================================================================
+# 属性定义（与既有本体一致，供 engine 解析）
+# ================================================================
+
+:hasReviewProcess rdf:type owl:ObjectProperty ;
+    rdfs:domain :Document ;
+    rdfs:range :ReviewProcess .
+
+:hasStep rdf:type owl:ObjectProperty ;
+    rdfs:domain :ReviewProcess ;
+    rdfs:range :ReviewStep .
+
+:stepOrder rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewStep ;
+    rdfs:range xsd:integer .
+
+:usesTool rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewStep ;
+    rdfs:range xsd:string .
+
+:hasParameter rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewStep ;
+    rdfs:range xsd:string .
+
+:outputVar rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewStep ;
+    rdfs:range xsd:string .
+
+:stepDescription rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewStep ;
+    rdfs:range xsd:string .
+
+:action rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewStep ;
+    rdfs:range xsd:string .
+
+:formType rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewStep ;
+    rdfs:range xsd:string .
+
+:options rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewStep ;
+    rdfs:range xsd:string .
+
+:appliesToClass rdf:type owl:DatatypeProperty ;
+    rdfs:domain :ReviewProcess ;
+    rdfs:range xsd:string .
+
+# ================================================================
+# 流程定义
+# ================================================================
+
+:DocPipelineFlow rdf:type owl:NamedIndividual , :ReviewProcess ;
+    rdfs:label "文档批量处理流水线" ;
+    rdfs:comment "解压 → 分拣 → 批量解析 → 批量提取 → 汇总报告。密码分支幂等重试，失败自动 only_failed 重试。" ;
+    :appliesToClass "ArchiveDocument" ;
+    :hasStep :SourceConfirmStep , :UnpackStep , :UnpackConfirmStep , :UnpackRetryStep ,
+             :SortPreviewStep , :SortConfirmStep , :SortApplyStep ,
+             :FieldsCollectStep , :BatchParseStep , :BatchExtractStep ,
+             :RetryFailedStep , :FinalizeStep .
+
+# ================================================================
+# 步骤定义（共 12 步）
+# ================================================================
+
+# ── Step 1：压缩包来源确认 ─────────────────────────────────
+:SourceConfirmStep rdf:type owl:NamedIndividual , :ReviewStep ;
+    rdfs:label "压缩包来源确认" ;
+    :stepOrder 1 ;
+    :action "user_input" ;
+    :formType "text" ;
+    :outputVar "source_input" ;
+    :stepDescription "请确认要处理的压缩包：输入 1 使用对话中刚上传的文件，或直接输入压缩包在服务器上的本地路径。" .
+
+# ── Step 2：首次解压 ───────────────────────────────────────
+:UnpackStep rdf:type owl:NamedIndividual , :ReviewStep ;
+    rdfs:label "解压压缩包" ;
+    :stepOrder 2 ;
+    :action "tool" ;
+    :usesTool "archive_unpack" ;
+    :hasParameter '{"file_path": "{{file_path}}", "wait": true}' ;
+    :outputVar "unpack_out" ;
+    :stepDescription "解压压缩包到工作区，并登记文件清单。" .
+
+# ── Step 3：解压结果确认（含密码收集）─────────────────────
+:UnpackConfirmStep rdf:type owl:NamedIndividual , :ReviewStep ;
+    rdfs:label "解压结果确认" ;
+    :stepOrder 3 ;
+    :action "user_input" ;
+    :formType "text" ;
+    :outputVar "unpack_confirm" ;
+    :stepDescription "解压是否成功？若提示需要密码，请输入压缩包密码后提交；否则输入「继续」。" .
+
+# ── Step 4：带密码重试（幂等：已成功则跳过）───────────────
+:UnpackRetryStep rdf:type owl:NamedIndividual , :ReviewStep ;
+    rdfs:label "解压重试（如需要密码）" ;
+    :stepOrder 4 ;
+    :action "tool" ;
+    :usesTool "archive_unpack" ;
+    :hasParameter '{"job_id": "{{unpack_out.job_id}}", "password": "{{unpack_confirm}}", "wait": true}' ;
+    :outputVar "unpack_retry" ;
+    :stepDescription "如第一次解压需要密码，用上一步收集的密码重试；已成功则自动跳过。" .
+
+# ── Step 5：分拣预览（dry_run）────────────────────────────
+:SortPreviewStep rdf:type owl:NamedIndividual , :ReviewStep ;
+    rdfs:label "文件分拣预览" ;
+    :stepOrder 5 ;
+    :action "tool" ;
+    :usesTool "file_sort_rename" ;
+    :hasParameter '{"job_id": "{{unpack_out.job_id}}", "dry_run": true}' ;
+    :outputVar "sort_preview" ;
+    :stepDescription "按扩展名-内容-LLM 三级分拣生成归类与重命名方案预览（不落盘）。" .
+
+# ── Step 6：分拣方案确认 ──────────────────────────────────
+:SortConfirmStep rdf:type owl:NamedIndividual , :ReviewStep ;
+    rdfs:label "分拣方案确认" ;
+    :stepOrder 6 ;
+    :action "user_input" ;
+    :formType "text" ;
+    :outputVar "sort_feedback" ;
+    :stepDescription "请确认分拣归类方案：输入「确认」执行，或输入调整意见（如：图片类文件不重命名）。" .
+
+# ── Step 7：分拣执行 ──────────────────────────────────────
+:SortApplyStep rdf:type owl:NamedIndividual , :ReviewStep ;
+    rdfs:label "分拣执行" ;
+    :stepOrder 7 ;
+    :action "tool" ;
+    :usesTool "file_sort_rename" ;
+    :hasParameter '{"job_id": "{{unpack_out.job_id}}", "dry_run": false, "feedback": "{{sort_feedback}}"}' ;
+    :outputVar "sort_result" ;
+    :stepDescription "按确认的方案执行文件分拣与重命名。" .
+
+# ── Step 8：提取字段收集 ──────────────────────────────────
+:FieldsCollectStep rdf:type owl:NamedIndividual , :ReviewStep ;
+    rdfs:label "提取字段收集" ;
+    :stepOrder 8 ;
+    :action "user_input" ;
+    :formType "text" ;
+    :outputVar "extract_fields" ;
+    :stepDescription "请说明需要提取的字段（逗号分隔，如：合同编号,甲方,金额；不需要提取则输入「无」）。" .
+
+# ── Step 9：批量解析 ──────────────────────────────────────
+:BatchParseStep rdf:type owl:NamedIndividual , :ReviewStep ;
+    rdfs:label "批量解析" ;
+    :stepOrder 9 ;
+    :action "tool" ;
+    :usesTool "batch_parse" ;
+    :hasParameter '{"job_id": "{{unpack_out.job_id}}", "wait": true}' ;
+    :outputVar "parse_out" ;
+    :stepDescription "批量解析工作区中的全部文件（规则解析优先，图片走视觉模型）。" .
+
+# ── Step 10：批量提取 ─────────────────────────────────────
+:BatchExtractStep rdf:type owl:NamedIndividual , :ReviewStep ;
+    rdfs:label "批量信息提取" ;
+    :stepOrder 10 ;
+    :action "tool" ;
+    :usesTool "batch_extract" ;
+    :hasParameter '{"job_id": "{{unpack_out.job_id}}", "fields": "{{extract_fields}}", "wait": true}' ;
+    :outputVar "extract_out" ;
+    :stepDescription "按收集的字段定义批量提取结构化 JSON，并生成汇总 xlsx。" .
+
+# ── Step 11：失败重试（only_failed，无失败则 0 文件跳过）──
+:RetryFailedStep rdf:type owl:NamedIndividual , :ReviewStep ;
+    rdfs:label "失败文件重试" ;
+    :stepOrder 11 ;
+    :action "tool" ;
+    :usesTool "batch_parse" ;
+    :hasParameter '{"job_id": "{{unpack_out.job_id}}", "only_failed": true, "wait": true}' ;
+    :outputVar "retry_out" ;
+    :stepDescription "对解析/提取失败的少量文件自动重试；无失败文件时自动跳过。" .
+
+# ── Step 12：汇总报告 ─────────────────────────────────────
+:FinalizeStep rdf:type owl:NamedIndividual , :ReviewStep ;
+    rdfs:label "汇总报告" ;
+    :stepOrder 12 ;
+    :action "tool" ;
+    :usesTool "pipeline_finalize" ;
+    :hasParameter '{"job_id": "{{unpack_out.job_id}}"}' ;
+    :outputVar "final_report" ;
+    :stepDescription "生成批处理汇总报告（统计、分类分布、成功率、失败清单），输出为下载文件。" .
